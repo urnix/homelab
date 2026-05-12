@@ -1,0 +1,48 @@
+# Gatus Configuration for Home Server
+# Monitors cloud and offsite services (cross-check monitoring)
+
+storage:
+  type: sqlite
+  path: /data/data.db
+
+web:
+  port: 8080
+
+alerting:
+  ntfy:
+    url: ${NTFY_URL}
+    topic: ${NTFY_TOPIC}
+    token: ${NTFY_TOKEN}
+    priority: 3
+    default-alert:
+      enabled: true
+      send-on-resolved: true
+      failure-threshold: 3
+      success-threshold: 2
+
+endpoints:
+  - name: Traefik Dashboard
+    url: "https://proxy-sing.${DOMAIN}"
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+    alerts: 
+      - type: ntfy
+    headers:
+      Authorization: Basic ${BASIC_AUTH_BASE64}
+
+  - name: Gatus (this page)
+    url: "https://uptime-sing.${DOMAIN}"
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+    alerts: 
+      - type: ntfy
+
+  - name: Vaultwarden
+    url: "https://pass.${DOMAIN}/"
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+    alerts: 
+      - type: ntfy

@@ -1,0 +1,12 @@
+{
+  "stacks": [
+    { "name": "watchtower" },
+    { "name": "syncthing" },
+    { "name": "cloudflared" },
+    { "name": "traefik" },
+    { "name": "gatus" },
+    { "name": "ntfy" },
+    { "name": "vaultwarden" },
+    { "name": "nginx", "deployAs": "telegramimagesearch" }
+  ]
+}
