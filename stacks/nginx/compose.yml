@@ -2,15 +2,12 @@ networks:
   proxy:
     external: true
 
-name: piped
-
 services:
-  # A simple HTML page to display links to all the services.
-  dash:
-    container_name: dash
+  nginx:
+    container_name: ${COMPOSE_PROJECT_NAME}
     image: nginx:alpine
     volumes:
-      - ./src:/usr/share/nginx/html:ro
+      - ../../configs/${COMPOSE_PROJECT_NAME}/src:/usr/share/nginx/html:ro,z
     restart: unless-stopped
     deploy:
       resources:
@@ -25,8 +22,5 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=proxy"
-      - "traefik.http.services.dash.loadbalancer.server.port=80"
-      - "traefik.http.routers.dash.rule=Host(`dash.${DOMAIN}`)"
-      - "traefik.http.routers.dash.entrypoints=websecure"
-      - "traefik.http.routers.dash.tls=true"
-      - "traefik.http.routers.dash.tls.certresolver=myresolver"
+      - "traefik.http.services.${COMPOSE_PROJECT_NAME}.loadbalancer.server.port=80"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.rule=Host(`${COMPOSE_PROJECT_NAME}.${DOMAIN}`)"

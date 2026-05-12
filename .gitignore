@@ -17,3 +17,4 @@ node_modules
 todos.txt
 servers/*
 !servers/demo
+!servers/sing
