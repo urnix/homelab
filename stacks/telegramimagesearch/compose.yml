@@ -72,7 +72,7 @@ services:
   bot:
     <<: *app
     container_name: telegramimagesearch-bot
-    command: npx ts-node src/bot.ts
+    command: npx ts-node src/tg-bot.ts
     environment:
       - PG_HOST=db
       - PG_PORT=5432
@@ -81,7 +81,7 @@ services:
       - PG_PASSWORD=${TIS_PG_PASSWORD}
       - BOT_TOKEN=${TIS_BOT_TOKEN}
       - CACHE_CHAT_ID=${TIS_CACHE_CHAT_ID}
-      - WEBAPP_URL=https://telegramimagesearch.${DOMAIN}
+      - WEBAPP_URL=https://telegramimagesearch.${DOMAIN}/widget
       - WEB_BASE_URL=https://telegramimagesearch.${DOMAIN}
     volumes:
       - images:/app/images:z
@@ -96,7 +96,7 @@ services:
   parser:
     <<: *app
     container_name: telegramimagesearch-parser
-    command: npx ts-node src/index.ts
+    command: npx ts-node src/api.ts
     environment:
       - PG_HOST=db
       - PG_PORT=5432
@@ -108,7 +108,7 @@ services:
       - TELEGRAM_CHANNELS=${TIS_TELEGRAM_CHANNELS}
     volumes:
       - images:/app/images:z
-      - ../../configs/telegramimagesearch/session.txt:/app/session.txt:z
+      - ../../configs/telegramimagesearch/session.txt:/app/artifacts/session.txt:z
     deploy:
       resources:
         limits:

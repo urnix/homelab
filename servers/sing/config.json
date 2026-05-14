@@ -7,6 +7,6 @@
     { "name": "gatus" },
     { "name": "ntfy" },
     { "name": "vaultwarden" },
-    { "name": "telegramimagesearch" }
+    { "name": "telegramimagesearch", "build": true }
   ]
 }

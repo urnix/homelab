@@ -31,7 +31,7 @@ if (!SSH_ADDRESS || !PATH_APPS) {
 
 // Load target's config.json to get required stacks
 const configPath = `${targetPath}/config.json`
-let config: { stacks?: Array<{ name: string; deployAs?: string }> } = {}
+let config: { stacks?: Array<{ name: string; deployAs?: string; build?: boolean }> } = {}
 try {
   const configContent = await Deno.readTextFile(configPath)
   config = JSON.parse(configContent)
@@ -211,8 +211,9 @@ try {
 
       // Use project name to allow same stack deployed multiple times
       const projectFlag = `-p ${deployAs}`
+      const buildFlag = stackConfig.build ? "--build" : ""
       const stackCmd =
-        `cd ${PATH_APPS} && docker compose ${projectFlag} --env-file=.env.root --env-file=.env -f stacks/${stackName}/compose.yml up -d`
+        `cd ${PATH_APPS} && docker compose ${projectFlag} --env-file=.env.root --env-file=.env -f stacks/${stackName}/compose.yml up -d ${buildFlag}`
       const stackCommand = await runCommand(["ssh", SSH_ADDRESS, stackCmd])
       if (!stackCommand.success) {
         error(
