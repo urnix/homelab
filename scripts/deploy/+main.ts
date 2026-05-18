@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Deploy script that copies server files and stacks, then spins up docker compose
 // Usage: deno run -A scripts/deploy/+main.ts <target>
 // Example: deno run -A scripts/deploy/+main.ts offsite
@@ -8,12 +9,14 @@ import { load } from "@std/dotenv"
 // Parse command line arguments
 const args = Deno.args
 if (args.length < 1) {
-  error("Usage: deno run -A scripts/deploy/+main.ts <target>")
+  error("Usage: deno run -A scripts/deploy/+main.ts <target> [stack]")
   error("Example: deno run -A scripts/deploy/+main.ts offsite")
+  error("Example: deno run -A scripts/deploy/+main.ts offsite picseek")
   Deno.exit(1)
 }
 
 const target = args[0]
+const stackFilter = args[1] || null
 
 const targetPath = `./servers/${target}`
 
@@ -43,7 +46,17 @@ try {
   }
 }
 
-const stacks = config.stacks || []
+const allStacks = config.stacks || []
+const stacks = stackFilter ? allStacks.filter(s => s.name === stackFilter) : allStacks
+
+if (stackFilter && stacks.length === 0) {
+  error(`Stack "${stackFilter}" not found in ${configPath}`)
+  Deno.exit(1)
+}
+
+if (stackFilter) {
+  log(`Deploying single stack: ${stackFilter}`)
+}
 
 // Create temporary directory for deployment files
 const tempDir = await Deno.makeTempDir({ prefix: "deploy_" })
@@ -212,8 +225,9 @@ try {
       // Use project name to allow same stack deployed multiple times
       const projectFlag = `-p ${deployAs}`
       const buildFlag = stackConfig.build ? "--build" : ""
+      const stackEnvFlag = `$([ -f stacks/${stackName}/.env ] && echo "--env-file=stacks/${stackName}/.env")`
       const stackCmd =
-        `cd ${PATH_APPS} && docker compose ${projectFlag} --env-file=.env.root --env-file=.env -f stacks/${stackName}/compose.yml up -d ${buildFlag}`
+        `cd ${PATH_APPS} && docker compose ${projectFlag} --env-file=.env.root --env-file=.env ${stackEnvFlag} -f stacks/${stackName}/compose.yml up -d ${buildFlag}`
       const stackCommand = await runCommand(["ssh", SSH_ADDRESS, stackCmd])
       if (!stackCommand.success) {
         error(

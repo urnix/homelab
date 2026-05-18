@@ -1,7 +1,9 @@
 {
   "version": "0.2",
   "language": "en",
-  "ignorePaths": [],
+  "ignorePaths": [
+    "cspell.json",
+  ],
   "import": [
     "@cspell/dict-typescript",
     "@cspell/dict-node",
@@ -13,6 +15,7 @@
     "AAFV",
     "artme",
     "Audiobookshelf",
+    "avhzru",
     "Bitwarden",
     "cloudflared",
     "cpus",
