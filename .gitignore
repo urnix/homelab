@@ -18,3 +18,4 @@ todos.txt
 servers/*
 !servers/demo
 !servers/sing
+servers/sing/configs/picseek/session.txt

@@ -21,7 +21,7 @@ x-app: &app
 services:
   db:
     image: postgres:16-alpine
-    container_name: telegramimagesearch-db
+    container_name: picseek-db
     restart: unless-stopped
     environment:
       - POSTGRES_DB=${TIS_PG_DATABASE}
@@ -39,18 +39,20 @@ services:
     networks:
       - default
 
-  web:
+  api:
     <<: *app
-    container_name: telegramimagesearch-web
-    command: npx ts-node src/web.ts
+    container_name: picseek-api
+    command: npx ts-node src/api.ts
     environment:
       - PG_HOST=db
       - PG_PORT=5432
       - PG_DATABASE=${TIS_PG_DATABASE}
       - PG_USER=${TIS_PG_USER}
       - PG_PASSWORD=${TIS_PG_PASSWORD}
-      - WEB_PORT=3001
-      - WEB_BASE_URL=https://telegramimagesearch.${DOMAIN}
+      - WEB_PORT=3000
+      - BOT_TOKEN=${TIS_BOT_TOKEN}
+      - WEB_CLIENT_URL=https://picseek.${DOMAIN}
+      - TG_MINIAPP_URL=https://picseek.${DOMAIN}/miniapp
     volumes:
       - images:/app/images:z
     deploy:
@@ -66,13 +68,17 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=proxy"
-      - "traefik.http.services.telegramimagesearch.loadbalancer.server.port=3001"
-      - "traefik.http.routers.telegramimagesearch.rule=Host(`telegramimagesearch.${DOMAIN}`)"
+      - "traefik.http.services.picseek.loadbalancer.server.port=3000"
+      - "traefik.http.routers.picseek.rule=Host(`picseek.${DOMAIN}`)"
+      - "traefik.http.routers.picseek.service=picseek"
 
   bot:
     <<: *app
-    container_name: telegramimagesearch-bot
-    command: npx ts-node src/tg-bot.ts
+    container_name: picseek-bot
+    command: npx ts-node src/tg-inline-bot.ts
+    depends_on:
+      - db
+      - api
     environment:
       - PG_HOST=db
       - PG_PORT=5432
@@ -81,8 +87,10 @@ services:
       - PG_PASSWORD=${TIS_PG_PASSWORD}
       - BOT_TOKEN=${TIS_BOT_TOKEN}
       - CACHE_CHAT_ID=${TIS_CACHE_CHAT_ID}
-      - WEBAPP_URL=https://telegramimagesearch.${DOMAIN}/widget
-      - WEB_BASE_URL=https://telegramimagesearch.${DOMAIN}
+      - TG_MINIAPP_URL=https://picseek.${DOMAIN}/miniapp
+      - WEB_CLIENT_URL=https://picseek.${DOMAIN}
+      - WEB_PORT=3000
+      - API_HOST=api
     volumes:
       - images:/app/images:z
     deploy:
@@ -95,8 +103,8 @@ services:
 
   parser:
     <<: *app
-    container_name: telegramimagesearch-parser
-    command: npx ts-node src/api.ts
+    container_name: picseek-parser
+    command: npx ts-node src/parser.ts
     environment:
       - PG_HOST=db
       - PG_PORT=5432
@@ -106,14 +114,15 @@ services:
       - TELEGRAM_API_ID=${TIS_TELEGRAM_API_ID}
       - TELEGRAM_API_HASH=${TIS_TELEGRAM_API_HASH}
       - TELEGRAM_CHANNELS=${TIS_TELEGRAM_CHANNELS}
+      - OCR_WORKERS=${TIS_OCR_WORKERS:-4}
     volumes:
       - images:/app/images:z
-      - ../../configs/telegramimagesearch/session.txt:/app/artifacts/session.txt:z
+      - ../../configs/picseek/session.txt:/app/artifacts/session.txt:z
     deploy:
       resources:
         limits:
-          memory: 1024M
-          cpus: "1.0"
+          memory: 2048M
+          cpus: "2.0"
     security_opt:
       - no-new-privileges:true
 
