@@ -29,6 +29,11 @@ async function copyDir(src: string, dest: string): Promise<void> {
 await copyDir(SOURCE, DEST);
 console.log(`Copied ${SOURCE} -> stacks/picseek/app/`);
 
+const envSrc = join(SOURCE, ".env");
+const envDest = join(Deno.cwd(), "stacks", "picseek", ".env");
+await Deno.copyFile(envSrc, envDest);
+console.log(`Copied .env -> stacks/picseek/.env`);
+
 const sessionSrc = join(SOURCE, "artifacts", "session.txt");
 const sessionDest = join(Deno.cwd(), "configs", "picseek", "session.txt");
 await Deno.copyFile(sessionSrc, sessionDest);
