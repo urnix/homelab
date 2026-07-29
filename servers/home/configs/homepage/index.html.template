@@ -332,6 +332,17 @@
               <img src="https://uptime-cloud.${DOMAIN}/api/v1/endpoints/home_piped/health/badge.svg" alt="Home YouTube Uptime Badge" />
             </a>
           </li>
+          <li class="service-item">
+            <a
+              href="https://price.${DOMAIN}"
+              target="_blank"
+              class="service-link"
+            >
+              <div class="service-icon">🏷️</div>
+              <div class="service-name">Price Scraper</div>
+              <img src="https://uptime-cloud.${DOMAIN}/api/v1/endpoints/home_price-scraper/health/badge.svg" alt="Home Price Scraper Uptime Badge" />
+            </a>
+          </li>
         </ul>
       </div>
 

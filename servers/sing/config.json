@@ -7,6 +7,7 @@
     { "name": "gatus" },
     { "name": "ntfy" },
     { "name": "vaultwarden" },
-    { "name": "picseek", "build": true }
+    { "name": "picseek", "build": true },
+    { "name": "price-scraper", "build": true }
   ]
 }

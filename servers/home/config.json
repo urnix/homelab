@@ -20,6 +20,7 @@
     { "name": "filebrowser" },
     { "name": "freshrss" },
     { "name": "radicale" },
-    { "name": "woodpecker" }
+    { "name": "woodpecker" },
+    { "name": "price-scraper", "build": true }
   ]
 }

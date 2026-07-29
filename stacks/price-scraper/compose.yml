@@ -1,0 +1,33 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  price-scraper:
+    container_name: price-scraper
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - PORT=3000
+      - PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
+    volumes:
+      - ${VOLUMES_PATH}/price-scraper/config.json:/app/config.json:ro,z
+      - ${VOLUMES_PATH}/price-scraper/results:/app/results:z
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 2048M
+          cpus: "1.5"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy
+      - default
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.services.price-scraper.loadbalancer.server.port=3000"
+      - "traefik.http.routers.price-scraper.rule=Host(`price.${DOMAIN}`)"
+      - "traefik.http.routers.price-scraper.service=price-scraper"

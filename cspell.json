@@ -2,7 +2,7 @@
   "version": "0.2",
   "language": "en",
   "ignorePaths": [
-    "cspell.json",
+    "cspell.json"
   ],
   "import": [
     "@cspell/dict-typescript",
