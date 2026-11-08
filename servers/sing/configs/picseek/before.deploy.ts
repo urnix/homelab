@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { join } from "jsr:@std/path";
 
-const SOURCE = "/root/picseek";
+const SOURCE = "/mnt/d/dev/picseek";
 const DEST = join(Deno.cwd(), "stacks", "picseek", "app");
 
 const IGNORE = new Set([
@@ -34,7 +34,6 @@ const envDest = join(Deno.cwd(), "stacks", "picseek", ".env");
 await Deno.copyFile(envSrc, envDest);
 console.log(`Copied .env -> stacks/picseek/.env`);
 
-const sessionSrc = join(SOURCE, "artifacts", "session.txt");
-const sessionDest = join(Deno.cwd(), "configs", "picseek", "session.txt");
-await Deno.copyFile(sessionSrc, sessionDest);
-console.log(`Copied session.txt -> configs/picseek/session.txt`);
+
+// session.txt is intentionally not copied: the live Telegram session stays on the server.
+// Deploy rsync runs without --delete, so configs/picseek/session.txt there is left alone.
